@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FINAL.RUN — Btech Year Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0F1417;
+    --surface:#171D21;
+    --surface-2:#1D2429;
+    --line:#2A3238;
+    --line-soft:#20272C;
+    --text:#E8EDF0;
+    --text-dim:#8B98A0;
+    --text-faint:#5B666C;
+    --amber:#F5A623;
+    --amber-dim:#8A6A2E;
+    --green:#4ADE80;
+    --red:#F4614F;
+    --blue:#5FA8D3;
+    --radius:10px;
+    --font-display:'Space Grotesk', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+    --font-body:'Inter', sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    min-height:100vh;
+    display:flex;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background:var(--amber); color:#0F1417; }
+  a{color:inherit;}
+  button{ font-family:inherit; cursor:pointer; }
+  input, select, textarea{ font-family:inherit; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible{
+    outline:2px solid var(--amber); outline-offset:2px;
+  }
+
+  /* ---------- layout ---------- */
+  #app{ display:flex; width:100%; min-height:100vh; }
+
+  .sidebar{
+    width:220px;
+    flex-shrink:0;
+    background:var(--surface);
+    border-right:1px solid var(--line);
+    display:flex;
+    flex-direction:column;
+    padding:22px 0;
+    position:sticky;
+    top:0;
+    height:100vh;
+  }
+  .brand{
+    padding:0 20px 20px 20px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:14px;
+  }
+  .brand-mark{
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--amber);
+    letter-spacing:0.14em;
+  }
+  .brand-name{
+    font-family:var(--font-display);
+    font-size:21px;
+    font-weight:700;
+    letter-spacing:-0.01em;
+    margin-top:4px;
+  }
+  .brand-name span{ color:var(--amber); }
+
+  nav{ display:flex; flex-direction:column; gap:2px; padding:0 10px; }
+  .nav-btn{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:transparent;
+    border:none;
+    color:var(--text-dim);
+    text-align:left;
+    padding:10px 12px;
+    border-radius:8px;
+    font-size:13.5px;
+    font-weight:500;
+    transition:background .15s, color .15s;
+  }
+  .nav-btn:hover{ background:var(--surface-2); color:var(--text); }
+  .nav-btn.active{ background:var(--surface-2); color:var(--amber); }
+  .nav-btn .dot{ width:6px; height:6px; border-radius:50%; background:var(--line); flex-shrink:0; }
+  .nav-btn.active .dot{ background:var(--amber); box-shadow:0 0 6px var(--amber); }
+
+  .sidebar-foot{
+    margin-top:auto;
+    padding:14px 20px 0 20px;
+    border-top:1px solid var(--line);
+    font-family:var(--font-mono);
+    font-size:10.5px;
+    color:var(--text-faint);
+    line-height:1.6;
+  }
+
+  main{ flex:1; min-width:0; padding:34px 40px 60px 40px; }
+  .view{ display:none; max-width:980px; margin:0 auto; }
+  .view.active{ display:block; }
+
+  .page-head{ margin-bottom:26px; }
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--amber);
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    margin-bottom:6px;
+  }
+  h1{ font-family:var(--font-display); font-size:28px; font-weight:600; letter-spacing:-0.01em; }
+  .subtext{ color:var(--text-dim); font-size:13.5px; margin-top:6px; max-width:60ch; }
+
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px;
+  }
+  .card + .card{ margin-top:16px; }
+  .card-title{
+    font-family:var(--font-display);
+    font-size:15px;
+    font-weight:600;
+    margin-bottom:14px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .grid-3{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .grid-4{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+  @media (max-width:820px){ .grid-2, .grid-3{ grid-template-columns:1fr; } }
+  @media (max-width:920px){ .grid-4{ grid-template-columns:1fr 1fr; } }
+  @media (max-width:520px){ .grid-4{ grid-template-columns:1fr; } }
+
+  .banner{
+    background:linear-gradient(90deg, rgba(245,166,35,0.12), rgba(245,166,35,0.03));
+    border:1px solid var(--amber-dim);
+    border-radius:var(--radius);
+    padding:14px 18px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:16px;
+    font-size:13px;
+  }
+  .banner strong{ color:var(--amber); }
+  .day-group-label{
+    font-family:var(--font-mono); font-size:11px; color:var(--amber);
+    letter-spacing:0.08em; text-transform:uppercase;
+    margin:14px 0 4px 0;
+  }
+  .day-group-label:first-child{ margin-top:0; }
+  .exam-days{
+    font-family:var(--font-display); font-weight:700; font-size:15px;
+    color:var(--amber); min-width:64px; text-align:right; flex-shrink:0;
+  }
+  .exam-days.soon{ color:var(--red); }
+  .exam-days.today{ color:var(--green); }
+
+  /* form elements */
+  label{ display:block; font-size:12px; color:var(--text-dim); margin-bottom:6px; font-weight:500; }
+  .field{ margin-bottom:14px; }
+  input[type=text], input[type=date], input[type=number], select, textarea{
+    width:100%;
+    background:var(--surface-2);
+    border:1px solid var(--line);
+    color:var(--text);
+    padding:9px 11px;
+    border-radius:7px;
+    font-size:13.5px;
+  }
+  textarea{ resize:vertical; min-height:60px; }
+  .btn{
+    background:var(--amber);
+    color:#1a1204;
+    border:none;
+    padding:9px 16px;
+    border-radius:7px;
+    font-size:13px;
+    font-weight:600;
+    transition:filter .15s, transform .1s;
+  }
+  .btn:hover{ filter:brightness(1.08); }
+  .btn:active{ transform:scale(0.98); }
+  .btn-ghost{
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--text-dim);
+    padding:8px 14px;
+    border-radius:7px;
+    font-size:12.5px;
+    font-weight:500;
+  }
+  .btn-ghost:hover{ color:var(--text); border-color:var(--text-dim); }
+  .btn-danger{ color:var(--red); }
+  .btn-row{ display:flex; gap:10px; margin-top:16px; }
+
+  /* stat tiles */
+  .stat{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:16px 18px;
+  }
+  .stat-label{ font-family:var(--font-mono); font-size:10.5px; color:var(--text-faint); letter-spacing:0.08em; text-transform:uppercase; }
+  .stat-value{ font-family:var(--font-display); font-size:26px; font-weight:700; margin-top:6px; }
+  .stat-value.amber{ color:var(--amber); }
+  .stat-value.green{ color:var(--green); }
+  .stat-value.red{ color:var(--red); }
+  .stat-sub{ font-size:11.5px; color:var(--text-dim); margin-top:2px; }
+
+  /* checklist rows */
+  .row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:11px 4px;
+    border-bottom:1px solid var(--line-soft);
+  }
+  .row:last-child{ border-bottom:none; }
+  .checkbox{
+    width:19px; height:19px;
+    border-radius:5px;
+    border:1.5px solid var(--line);
+    background:var(--surface-2);
+    flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    transition:background .15s, border-color .15s;
+  }
+  .checkbox.checked{ background:var(--amber); border-color:var(--amber); }
+  .checkbox.checked::after{ content:"✓"; font-size:12px; color:#1a1204; font-weight:700; }
+  .row-title{ font-size:13.5px; flex:1; }
+  .row-title.done{ color:var(--text-faint); text-decoration:line-through; }
+  .row-meta{ font-family:var(--font-mono); font-size:10.5px; color:var(--text-faint); }
+  .tag{
+    font-family:var(--font-mono);
+    font-size:10px;
+    padding:3px 7px;
+    border-radius:4px;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    flex-shrink:0;
+  }
+  .tag.college{ background:rgba(95,168,211,0.15); color:var(--blue); }
+  .tag.self{ background:rgba(245,166,35,0.15); color:var(--amber); }
+  .tag.study{ background:rgba(245,166,35,0.15); color:var(--amber); }
+  .tag.fitness{ background:rgba(74,222,128,0.15); color:var(--green); }
+  .tag.personal{ background:rgba(139,152,160,0.15); color:var(--text-dim); }
+  .tag.overdue{ background:rgba(244,97,79,0.15); color:var(--red); }
+  .icon-btn{
+    background:transparent; border:none; color:var(--text-faint);
+    font-size:15px; padding:4px 6px; border-radius:5px;
+  }
+  .icon-btn:hover{ color:var(--red); background:var(--surface-2); }
+
+  .empty{
+    text-align:center;
+    padding:30px 10px;
+    color:var(--text-faint);
+    font-size:13px;
+  }
+
+  /* date nav */
+  .date-nav{ display:flex; align-items:center; gap:12px; margin-bottom:18px; }
+  .date-nav button{ background:var(--surface-2); border:1px solid var(--line); color:var(--text); border-radius:7px; padding:6px 12px; font-size:14px; }
+  .date-nav .current-date{ font-family:var(--font-mono); font-size:14px; font-weight:500; }
+  .date-nav .today-badge{ font-family:var(--font-mono); font-size:10px; color:var(--amber); background:rgba(245,166,35,0.12); padding:3px 8px; border-radius:5px; }
+
+  /* circuit progress (dashboard signature) */
+  .circuit-wrap{ padding:6px 4px 2px 4px; }
+  .circuit-top{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:14px; }
+  .circuit-days{ font-family:var(--font-display); font-size:34px; font-weight:700; color:var(--amber); }
+  .circuit-days-label{ font-family:var(--font-mono); font-size:11px; color:var(--text-dim); }
+  .circuit-pct{ font-family:var(--font-mono); font-size:12px; color:var(--text-dim); }
+  svg.circuit{ width:100%; height:auto; display:block; }
+
+  /* task priority dot */
+  .pdot{ width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+  .pdot.high{ background:var(--red); }
+  .pdot.med{ background:var(--amber); }
+  .pdot.low{ background:var(--text-faint); }
+
+  .filter-bar{ display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+  .chip{
+    background:var(--surface-2); border:1px solid var(--line); color:var(--text-dim);
+    padding:6px 12px; border-radius:20px; font-size:12px; font-weight:500;
+  }
+  .chip.active{ background:var(--amber); color:#1a1204; border-color:var(--amber); }
+
+  .bar-chart{ display:flex; align-items:flex-end; gap:10px; height:120px; padding-top:10px; }
+  .bar-col{ flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; height:100%; justify-content:flex-end; }
+  .bar{ width:100%; max-width:34px; background:linear-gradient(180deg, var(--amber), var(--amber-dim)); border-radius:4px 4px 0 0; min-height:2px; }
+  .bar-label{ font-family:var(--font-mono); font-size:10px; color:var(--text-faint); }
+
+  .toast{
+    position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--surface-2); border:1px solid var(--amber); color:var(--text);
+    padding:10px 18px; border-radius:8px; font-size:12.5px; font-family:var(--font-mono);
+    opacity:0; pointer-events:none; transition:opacity .2s, transform .2s;
+    z-index:100;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  @media (max-width:760px){
+    #app{ flex-direction:column; }
+    .sidebar{ width:100%; height:auto; position:relative; flex-direction:row; align-items:center; overflow-x:auto; padding:14px; }
+    .brand{ border:none; padding:0 14px 0 0; margin:0; }
+    nav{ flex-direction:row; padding:0; }
+    .sidebar-foot{ display:none; }
+    main{ padding:22px 16px 50px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">// btech.tracker</div>
+      <div class="brand-name">FINAL<span>.</span>RUN</div>
+    </div>
+    <nav id="nav">
+      <button class="nav-btn active" data-view="dashboard"><span class="dot"></span>Dashboard</button>
+      <button class="nav-btn" data-view="profile"><span class="dot"></span>Profile</button>
+      <button class="nav-btn" data-view="routine"><span class="dot"></span>Routine</button>
+      <button class="nav-btn" data-view="timetable"><span class="dot"></span>Timetable</button>
+      <button class="nav-btn" data-view="exams"><span class="dot"></span>Exams</button>
+      <button class="nav-btn" data-view="daily"><span class="dot"></span>Daily Log</button>
+      <button class="nav-btn" data-view="planner"><span class="dot"></span>Study Planner</button>
+      <button class="nav-btn" data-view="weekly"><span class="dot"></span>Weekly Report</button>
+    </nav>
+    <div class="sidebar-foot">
+      DATA STORED<br>LOCALLY · PRIVATE<br>TO THIS ACCOUNT
+    </div>
+  </div>
+
+  <main>
+
+    <!-- DASHBOARD -->
+    <section class="view active" id="view-dashboard">
+      <div class="page-head">
+        <div class="eyebrow">Status</div>
+        <h1 id="dash-greeting">Welcome back</h1>
+        <div class="subtext">Your final year, tracked one day at a time.</div>
+      </div>
+
+      <div class="banner" id="onboarding-banner" style="display:none;">
+        <div>👋 <strong>First time here?</strong> Start by filling in your <a href="#" onclick="goTo('profile'); return false;" style="color:var(--amber); text-decoration:underline;">profile</a> and setting up your <a href="#" onclick="goTo('routine'); return false;" style="color:var(--amber); text-decoration:underline;">daily routine</a>.</div>
+        <button class="icon-btn" onclick="dismissOnboarding()" title="Dismiss">✕</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Countdown to graduation</div>
+        <div class="circuit-wrap">
+          <div class="circuit-top">
+            <div>
+              <div class="circuit-days" id="circuit-days">—</div>
+              <div class="circuit-days-label">days remaining</div>
+            </div>
+            <div class="circuit-pct" id="circuit-pct">0% of semester elapsed</div>
+          </div>
+          <svg class="circuit" id="circuit-svg" viewBox="0 0 900 60" preserveAspectRatio="none"></svg>
+        </div>
+      </div>
+
+      <div class="grid-4" style="margin-top:16px;">
+        <div class="stat">
+          <div class="stat-label">Today's routine</div>
+          <div class="stat-value amber" id="stat-routine-today">0/0</div>
+          <div class="stat-sub">completed so far</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Study streak</div>
+          <div class="stat-value green" id="stat-streak">0 days</div>
+          <div class="stat-sub" id="stat-streak-sub">log today to start one</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Open tasks</div>
+          <div class="stat-value" id="stat-open-tasks">0</div>
+          <div class="stat-sub" id="stat-overdue-sub">0 overdue</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Next exam</div>
+          <div class="stat-value red" id="stat-next-exam">—</div>
+          <div class="stat-sub" id="stat-next-exam-sub">no exams added yet</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="card-title">Today at a glance <button class="btn-ghost" onclick="goTo('daily')">Open daily log →</button></div>
+        <div id="dash-today-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Due soon <button class="btn-ghost" onclick="goTo('planner')">Open planner →</button></div>
+        <div id="dash-due-soon"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Upcoming exams <button class="btn-ghost" onclick="goTo('exams')">Open exams →</button></div>
+        <div id="dash-exams"></div>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section class="view" id="view-profile">
+      <div class="page-head">
+        <div class="eyebrow">Setup</div>
+        <h1>Your profile</h1>
+        <div class="subtext">This powers the graduation countdown and personalizes your dashboard.</div>
+      </div>
+      <div class="card">
+        <div class="grid-2">
+          <div class="field">
+            <label>Full name</label>
+            <input type="text" id="p-name" placeholder="e.g. Arjun Menon">
+          </div>
+          <div class="field">
+            <label>Branch</label>
+            <input type="text" id="p-branch" placeholder="e.g. Computer Science">
+          </div>
+          <div class="field">
+            <label>College</label>
+            <input type="text" id="p-college" placeholder="e.g. XYZ College of Engineering">
+          </div>
+          <div class="field">
+            <label>Current semester</label>
+            <input type="text" id="p-semester" placeholder="e.g. 7th">
+          </div>
+          <div class="field">
+            <label>Semester start date</label>
+            <input type="date" id="p-start">
+          </div>
+          <div class="field">
+            <label>Expected graduation date</label>
+            <input type="date" id="p-grad">
+          </div>
+        </div>
+        <div class="field">
+          <label>Final year goals (CGPA target, placement, project etc.)</label>
+          <textarea id="p-goals" placeholder="e.g. Maintain 8.5+ CGPA, finish major project by Feb, crack placements"></textarea>
+        </div>
+        <div class="btn-row">
+          <button class="btn" onclick="saveProfile()">Save profile</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROUTINE -->
+    <section class="view" id="view-routine">
+      <div class="page-head">
+        <div class="eyebrow">Setup</div>
+        <h1>Daily routine</h1>
+        <div class="subtext">Add the things you do every day, or something new you want to start doing. These show up in your daily log to check off.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Add a routine item</div>
+        <div class="grid-3">
+          <div class="field">
+            <label>Activity</label>
+            <input type="text" id="r-name" placeholder="e.g. Morning workout">
+          </div>
+          <div class="field">
+            <label>Preferred time</label>
+            <input type="text" id="r-time" placeholder="e.g. 6:30 AM">
+          </div>
+          <div class="field">
+            <label>Category</label>
+            <select id="r-category">
+              <option value="study">Study</option>
+              <option value="fitness">Fitness</option>
+              <option value="college">College</option>
+              <option value="personal">Personal</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" onclick="addRoutine()">Add to routine</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Your routine <span class="row-meta" id="routine-count"></span></div>
+        <div id="routine-list"></div>
+      </div>
+    </section>
+
+    <!-- TIMETABLE -->
+    <section class="view" id="view-timetable">
+      <div class="page-head">
+        <div class="eyebrow">Setup</div>
+        <h1>Class timetable</h1>
+        <div class="subtext">Enter your weekly class schedule so today's classes show up on your dashboard — or just upload a photo of your printed timetable to keep it handy.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Upload a photo of your timetable</div>
+        <div id="timetable-image-wrap">
+          <div class="empty" id="timetable-image-empty">No image uploaded yet. This is just for quick reference — it won't be read automatically.</div>
+          <img id="timetable-image-preview" style="display:none; max-width:100%; border-radius:8px; border:1px solid var(--line); margin-bottom:12px;">
+        </div>
+        <div class="btn-row">
+          <label class="btn-ghost" style="display:inline-flex; align-items:center;">
+            Choose image
+            <input type="file" accept="image/*" id="timetable-image-input" style="display:none;" onchange="handleTimetableImage(event)">
+          </label>
+          <button class="btn-ghost btn-danger" id="timetable-image-remove" style="display:none;" onclick="removeTimetableImage()">Remove image</button>
+        </div>
+        <div class="row-meta" style="margin-top:10px;">Keep it under ~3 MB for reliable saving.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Add a class</div>
+        <div class="grid-3">
+          <div class="field">
+            <label>Day</label>
+            <select id="tt-day">
+              <option value="Mon">Monday</option>
+              <option value="Tue">Tuesday</option>
+              <option value="Wed">Wednesday</option>
+              <option value="Thu">Thursday</option>
+              <option value="Fri">Friday</option>
+              <option value="Sat">Saturday</option>
+              <option value="Sun">Sunday</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Start time</label>
+            <input type="text" id="tt-start" placeholder="e.g. 9:00 AM">
+          </div>
+          <div class="field">
+            <label>End time</label>
+            <input type="text" id="tt-end" placeholder="e.g. 9:50 AM">
+          </div>
+          <div class="field">
+            <label>Subject</label>
+            <input type="text" id="tt-subject" placeholder="e.g. Computer Networks">
+          </div>
+          <div class="field">
+            <label>Room / faculty</label>
+            <input type="text" id="tt-room" placeholder="optional">
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" onclick="addTimetableEntry()">Add class</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Weekly schedule</div>
+        <div id="timetable-list"></div>
+      </div>
+    </section>
+
+    <!-- EXAMS -->
+    <section class="view" id="view-exams">
+      <div class="page-head">
+        <div class="eyebrow">Track</div>
+        <h1>Exams</h1>
+        <div class="subtext">Add every exam on the calendar — internals, semesters, or competitive ones. Each gets its own live countdown.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Add an exam</div>
+        <div class="grid-3">
+          <div class="field">
+            <label>Exam name</label>
+            <input type="text" id="e-name" placeholder="e.g. Semester 7 End Exam">
+          </div>
+          <div class="field">
+            <label>Subject</label>
+            <input type="text" id="e-subject" placeholder="e.g. Computer Networks">
+          </div>
+          <div class="field">
+            <label>Date</label>
+            <input type="date" id="e-date">
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" onclick="addExam()">Add exam</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">All exams <span class="row-meta" id="exam-count"></span></div>
+        <div id="exam-list"></div>
+      </div>
+    </section>
+
+    <!-- DAILY LOG -->
+    <section class="view" id="view-daily">
+      <div class="page-head">
+        <div class="eyebrow">Track</div>
+        <h1>Daily log</h1>
+        <div class="subtext">Check off what you got done today and log your study hours.</div>
+      </div>
+
+      <div class="date-nav">
+        <button onclick="shiftDay(-1)">←</button>
+        <div class="current-date" id="daily-date-label"></div>
+        <button onclick="shiftDay(1)">→</button>
+        <span class="today-badge" id="daily-today-badge" style="display:none;">TODAY</span>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Routine checklist</div>
+        <div id="daily-routine-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Extra / one-off activities today</div>
+        <div id="daily-custom-list"></div>
+        <div class="btn-row" style="margin-top:10px;">
+          <input type="text" id="daily-custom-input" placeholder="Something new you did today..." style="flex:1;">
+          <button class="btn" onclick="addCustomActivity()">Add</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Hours studied today</div>
+          <input type="number" id="daily-hours" min="0" max="24" step="0.5" placeholder="e.g. 4.5" oninput="saveDailyLog()">
+        </div>
+        <div class="card">
+          <div class="card-title">Notes / reflection</div>
+          <textarea id="daily-notes" placeholder="How did today go?" oninput="saveDailyLog()"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- STUDY PLANNER -->
+    <section class="view" id="view-planner">
+      <div class="page-head">
+        <div class="eyebrow">Plan</div>
+        <h1>Study planner</h1>
+        <div class="subtext">Track college assignments/deadlines alongside your own self-study goals.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Add a task</div>
+        <div class="grid-3">
+          <div class="field">
+            <label>Task</label>
+            <input type="text" id="t-title" placeholder="e.g. DBMS assignment 3">
+          </div>
+          <div class="field">
+            <label>Subject</label>
+            <input type="text" id="t-subject" placeholder="e.g. DBMS">
+          </div>
+          <div class="field">
+            <label>Type</label>
+            <select id="t-type">
+              <option value="college">College task</option>
+              <option value="self">Self-study</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Deadline</label>
+            <input type="date" id="t-deadline">
+          </div>
+          <div class="field">
+            <label>Priority</label>
+            <select id="t-priority">
+              <option value="high">High</option>
+              <option value="med" selected>Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Notes</label>
+            <input type="text" id="t-notes" placeholder="optional">
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" onclick="addTask()">Add task</button>
+        </div>
+      </div>
+
+      <div class="filter-bar" id="task-filters">
+        <button class="chip active" data-filter="all">All</button>
+        <button class="chip" data-filter="pending">Pending</button>
+        <button class="chip" data-filter="done">Done</button>
+        <button class="chip" data-filter="college">College</button>
+        <button class="chip" data-filter="self">Self-study</button>
+        <button class="chip" data-filter="overdue">Overdue</button>
+      </div>
+
+      <div class="card">
+        <div id="task-list"></div>
+      </div>
+    </section>
+
+    <!-- WEEKLY REPORT -->
+    <section class="view" id="view-weekly">
+      <div class="page-head">
+        <div class="eyebrow">Review</div>
+        <h1>Weekly report</h1>
+        <div class="subtext">A summary of the last 7 days, generated from your daily logs.</div>
+      </div>
+
+      <div class="grid-3">
+        <div class="stat">
+          <div class="stat-label">Routine completion</div>
+          <div class="stat-value amber" id="w-completion">0%</div>
+          <div class="stat-sub">avg across 7 days</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Total study hours</div>
+          <div class="stat-value" id="w-hours">0</div>
+          <div class="stat-sub">this week</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Tasks completed</div>
+          <div class="stat-value green" id="w-tasks">0</div>
+          <div class="stat-sub" id="w-tasks-sub">of 0 due this week</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="card-title">Study hours — last 7 days</div>
+        <div class="bar-chart" id="w-chart"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Day-by-day breakdown</div>
+        <div id="w-breakdown"></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- storage helpers ---------------- */
+/* Uses the browser's localStorage so this file works standalone —
+   double-clicked, emailed, hosted, opened offline — with no Claude
+   runtime and no server required. Data stays on the device/browser
+   it was entered on. */
+const STORAGE_PREFIX = 'finalrun:';
+async function loadData(key, fallback){
+  try{
+    const raw = localStorage.getItem(STORAGE_PREFIX + key);
+    return raw !== null ? JSON.parse(raw) : fallback;
+  }catch(e){ return fallback; }
+}
+async function saveData(key, value){
+  try{
+    localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(value));
+  }catch(e){
+    console.error('storage save failed', e);
+    showToast('Could not save — device storage may be full');
+  }
+}
+
+/* ---------------- state ---------------- */
+let profile = {};
+let routines = [];
+let tasks = [];
+let timetable = [];
+let timetableImage = null;
+let exams = [];
+let currentDate = new Date();
+let currentLog = null;
+let taskFilter = 'all';
+const DAY_ORDER = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+function todayStr(){ return fmtDate(new Date()); }
+function fmtDate(d){
+  const y = d.getFullYear(), m = String(d.getMonth()+1).padStart(2,'0'), day = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+function prettyDate(str){
+  const d = new Date(str + 'T00:00:00');
+  return d.toLocaleDateString('en-IN', { weekday:'short', day:'numeric', month:'short', year:'numeric' });
+}
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(()=> t.classList.remove('show'), 1800);
+}
+
+/* ---------------- nav ---------------- */
+document.getElementById('nav').addEventListener('click', (e)=>{
+  const btn = e.target.closest('.nav-btn');
+  if(!btn) return;
+  goTo(btn.dataset.view);
+});
+function goTo(view){
+  document.querySelectorAll('.nav-btn').forEach(b=> b.classList.toggle('active', b.dataset.view===view));
+  document.querySelectorAll('.view').forEach(v=> v.classList.toggle('active', v.id === 'view-'+view));
+  if(view==='weekly') renderWeekly();
+  if(view==='dashboard') renderDashboard();
+}
+
+/* ---------------- init ---------------- */
+async function init(){
+  profile = await loadData('profile', {});
+  routines = await loadData('routines', []);
+  tasks = await loadData('tasks', []);
+  timetable = await loadData('timetable', []);
+  timetableImage = await loadData('timetableImage', null);
+  exams = await loadData('exams', []);
+
+  fillProfileForm();
+  renderRoutineList();
+  renderTaskList();
+  renderTimetableList();
+  renderTimetableImage();
+  renderExamList();
+  await loadDailyLog(currentDate);
+  renderDashboard();
+
+  if(!profile.name){
+    document.getElementById('onboarding-banner').style.display = 'flex';
+  }
+}
+function dismissOnboarding(){
+  document.getElementById('onboarding-banner').style.display = 'none';
+}
+
+/* ---------------- profile ---------------- */
+function fillProfileForm(){
+  document.getElementById('p-name').value = profile.name || '';
+  document.getElementById('p-branch').value = profile.branch || '';
+  document.getElementById('p-college').value = profile.college || '';
+  document.getElementById('p-semester').value = profile.semester || '';
+  document.getElementById('p-start').value = profile.start || '';
+  document.getElementById('p-grad').value = profile.grad || '';
+  document.getElementById('p-goals').value = profile.goals || '';
+}
+async function saveProfile(){
+  profile = {
+    name: document.getElementById('p-name').value.trim(),
+    branch: document.getElementById('p-branch').value.trim(),
+    college: document.getElementById('p-college').value.trim(),
+    semester: document.getElementById('p-semester').value.trim(),
+    start: document.getElementById('p-start').value,
+    grad: document.getElementById('p-grad').value,
+    goals: document.getElementById('p-goals').value.trim()
+  };
+  await saveData('profile', profile);
+  showToast('Profile saved');
+  dismissOnboarding();
+  renderDashboard();
+}
+
+/* ---------------- routines ---------------- */
+async function addRoutine(){
+  const name = document.getElementById('r-name').value.trim();
+  if(!name){ showToast('Enter an activity name'); return; }
+  const item = {
+    id: uid(),
+    name,
+    time: document.getElementById('r-time').value.trim(),
+    category: document.getElementById('r-category').value
+  };
+  routines.push(item);
+  await saveData('routines', routines);
+  document.getElementById('r-name').value='';
+  document.getElementById('r-time').value='';
+  renderRoutineList();
+  showToast('Added to routine');
+}
+async function removeRoutine(id){
+  if(!confirm('Remove this routine item?')) return;
+  routines = routines.filter(r=> r.id !== id);
+  await saveData('routines', routines);
+  renderRoutineList();
+  renderDailyRoutineList();
+}
+function renderRoutineList(){
+  const el = document.getElementById('routine-list');
+  document.getElementById('routine-count').textContent = routines.length ? `(${routines.length})` : '';
+  if(routines.length === 0){
+    el.innerHTML = `<div class="empty">No routine items yet. Add your first one above — mornings, gym, revision blocks, anything recurring.</div>`;
+    return;
+  }
+  el.innerHTML = routines.map(r => `
+    <div class="row">
+      <span class="tag ${r.category}">${r.category}</span>
+      <span class="row-title">${escapeHtml(r.name)}</span>
+      <span class="row-meta">${escapeHtml(r.time||'')}</span>
+      <button class="icon-btn" onclick="removeRoutine('${r.id}')" title="Remove">✕</button>
+    </div>
+  `).join('');
+}
+
+/* ---------------- daily log ---------------- */
+function shiftDay(n){
+  currentDate.setDate(currentDate.getDate()+n);
+  loadDailyLog(currentDate);
+}
+async function loadDailyLog(date){
+  const key = 'log:' + fmtDate(date);
+  currentLog = await loadData(key, { date: fmtDate(date), completed: [], custom: [], hours: '', notes: '' });
+  document.getElementById('daily-date-label').textContent = prettyDate(currentLog.date);
+  document.getElementById('daily-today-badge').style.display = (currentLog.date === todayStr()) ? 'inline-block' : 'none';
+  document.getElementById('daily-hours').value = currentLog.hours || '';
+  document.getElementById('daily-notes').value = currentLog.notes || '';
+  renderDailyRoutineList();
+  renderCustomList();
+}
+async function saveDailyLog(){
+  currentLog.hours = document.getElementById('daily-hours').value;
+  currentLog.notes = document.getElementById('daily-notes').value;
+  await saveData('log:' + currentLog.date, currentLog);
+  renderDashboard();
+}
+function renderDailyRoutineList(){
+  const el = document.getElementById('daily-routine-list');
+  if(routines.length === 0){
+    el.innerHTML = `<div class="empty">No routine items set up yet. Go to the Routine tab to add some.</div>`;
+    return;
+  }
+  el.innerHTML = routines.map(r=>{
+    const checked = currentLog.completed.includes(r.id);
+    return `
+    <div class="row">
+      <button class="checkbox ${checked?'checked':''}" onclick="toggleRoutineDone('${r.id}')"></button>
+      <span class="tag ${r.category}">${r.category}</span>
+      <span class="row-title ${checked?'done':''}">${escapeHtml(r.name)}</span>
+      <span class="row-meta">${escapeHtml(r.time||'')}</span>
+    </div>`;
+  }).join('');
+}
+async function toggleRoutineDone(id){
+  const i = currentLog.completed.indexOf(id);
+  if(i>-1) currentLog.completed.splice(i,1); else currentLog.completed.push(id);
+  await saveData('log:' + currentLog.date, currentLog);
+  renderDailyRoutineList();
+  renderDashboard();
+}
+function renderCustomList(){
+  const el = document.getElementById('daily-custom-list');
+  if(currentLog.custom.length===0){
+    el.innerHTML = `<div class="empty">Nothing extra logged for this day yet.</div>`;
+    return;
+  }
+  el.innerHTML = currentLog.custom.map((c,idx)=>`
+    <div class="row">
+      <button class="checkbox ${c.done?'checked':''}" onclick="toggleCustomDone(${idx})"></button>
+      <span class="row-title ${c.done?'done':''}">${escapeHtml(c.text)}</span>
+      <button class="icon-btn" onclick="removeCustom(${idx})" title="Remove">✕</button>
+    </div>
+  `).join('');
+}
+async function addCustomActivity(){
+  const input = document.getElementById('daily-custom-input');
+  const text = input.value.trim();
+  if(!text) return;
+  currentLog.custom.push({ text, done:false });
+  input.value = '';
+  await saveData('log:' + currentLog.date, currentLog);
+  renderCustomList();
+}
+async function toggleCustomDone(idx){
+  currentLog.custom[idx].done = !currentLog.custom[idx].done;
+  await saveData('log:' + currentLog.date, currentLog);
+  renderCustomList();
+  renderDashboard();
+}
+async function removeCustom(idx){
+  currentLog.custom.splice(idx,1);
+  await saveData('log:' + currentLog.date, currentLog);
+  renderCustomList();
+}
+
+/* ---------------- study planner ---------------- */
+async function addTask(){
+  const title = document.getElementById('t-title').value.trim();
+  if(!title){ showToast('Enter a task title'); return; }
+  const task = {
+    id: uid(),
+    title,
+    subject: document.getElementById('t-subject').value.trim(),
+    type: document.getElementById('t-type').value,
+    deadline: document.getElementById('t-deadline').value,
+    priority: document.getElementById('t-priority').value,
+    notes: document.getElementById('t-notes').value.trim(),
+    status: 'pending',
+    createdAt: todayStr()
+  };
+  tasks.push(task);
+  await saveData('tasks', tasks);
+  ['t-title','t-subject','t-deadline','t-notes'].forEach(id=> document.getElementById(id).value='');
+  renderTaskList();
+  showToast('Task added');
+  renderDashboard();
+}
+async function toggleTaskStatus(id){
+  const t = tasks.find(x=>x.id===id);
+  if(!t) return;
+  t.status = t.status === 'done' ? 'pending' : 'done';
+  await saveData('tasks', tasks);
+  renderTaskList();
+  renderDashboard();
+}
+async function removeTask(id){
+  if(!confirm('Delete this task?')) return;
+  tasks = tasks.filter(t=>t.id!==id);
+  await saveData('tasks', tasks);
+  renderTaskList();
+  renderDashboard();
+}
+document.getElementById('task-filters').addEventListener('click',(e)=>{
+  const chip = e.target.closest('.chip');
+  if(!chip) return;
+  taskFilter = chip.dataset.filter;
+  document.querySelectorAll('#task-filters .chip').forEach(c=>c.classList.toggle('active', c===chip));
+  renderTaskList();
+});
+function isOverdue(t){
+  if(!t.deadline || t.status==='done') return false;
+  return t.deadline < todayStr();
+}
+function renderTaskList(){
+  const el = document.getElementById('task-list');
+  let list = tasks.slice().sort((a,b)=> (a.deadline||'9999').localeCompare(b.deadline||'9999'));
+  if(taskFilter==='pending') list = list.filter(t=>t.status!=='done');
+  else if(taskFilter==='done') list = list.filter(t=>t.status==='done');
+  else if(taskFilter==='college') list = list.filter(t=>t.type==='college');
+  else if(taskFilter==='self') list = list.filter(t=>t.type==='self');
+  else if(taskFilter==='overdue') list = list.filter(isOverdue);
+
+  if(list.length===0){
+    el.innerHTML = `<div class="empty">No tasks here. Add college deadlines or self-study goals above.</div>`;
+    return;
+  }
+  el.innerHTML = list.map(t=>{
+    const overdue = isOverdue(t);
+    const done = t.status==='done';
+    return `
+    <div class="row">
+      <button class="checkbox ${done?'checked':''}" onclick="toggleTaskStatus('${t.id}')"></button>
+      <span class="pdot ${t.priority}"></span>
+      <span class="tag ${t.type}">${t.type==='college'?'college':'self-study'}</span>
+      <div style="flex:1; min-width:0;">
+        <div class="row-title ${done?'done':''}">${escapeHtml(t.title)}${t.subject?` <span class="row-meta">· ${escapeHtml(t.subject)}</span>`:''}</div>
+        ${t.notes ? `<div class="row-meta" style="margin-top:2px;">${escapeHtml(t.notes)}</div>` : ''}
+      </div>
+      ${overdue ? `<span class="tag overdue">overdue</span>` : ''}
+      <span class="row-meta">${t.deadline ? prettyDate(t.deadline).replace(/, \d{4}$/, '') : 'no date'}</span>
+      <button class="icon-btn" onclick="removeTask('${t.id}')" title="Delete">✕</button>
+    </div>`;
+  }).join('');
+}
+
+/* ---------------- timetable ---------------- */
+async function addTimetableEntry(){
+  const subject = document.getElementById('tt-subject').value.trim();
+  if(!subject){ showToast('Enter a subject'); return; }
+  const entry = {
+    id: uid(),
+    day: document.getElementById('tt-day').value,
+    start: document.getElementById('tt-start').value.trim(),
+    end: document.getElementById('tt-end').value.trim(),
+    subject,
+    room: document.getElementById('tt-room').value.trim()
+  };
+  timetable.push(entry);
+  await saveData('timetable', timetable);
+  ['tt-start','tt-end','tt-subject','tt-room'].forEach(id=> document.getElementById(id).value='');
+  renderTimetableList();
+  showToast('Class added');
+}
+async function removeTimetableEntry(id){
+  if(!confirm('Remove this class from the timetable?')) return;
+  timetable = timetable.filter(t=>t.id!==id);
+  await saveData('timetable', timetable);
+  renderTimetableList();
+}
+function renderTimetableList(){
+  const el = document.getElementById('timetable-list');
+  if(timetable.length===0){
+    el.innerHTML = `<div class="empty">No classes added yet. Add your weekly schedule above.</div>`;
+    return;
+  }
+  const byDay = {};
+  timetable.forEach(t=>{ (byDay[t.day] = byDay[t.day]||[]).push(t); });
+  Object.values(byDay).forEach(list=> list.sort((a,b)=> (a.start||'').localeCompare(b.start||'')));
+  const dayNames = { Mon:'Monday', Tue:'Tuesday', Wed:'Wednesday', Thu:'Thursday', Fri:'Friday', Sat:'Saturday', Sun:'Sunday' };
+  el.innerHTML = DAY_ORDER.filter(d=>byDay[d]).map(day=>{
+    const rows = byDay[day].map(t=>`
+      <div class="row">
+        <span class="row-meta" style="min-width:110px;">${escapeHtml(t.start)}${t.end?' – '+escapeHtml(t.end):''}</span>
+        <span class="row-title">${escapeHtml(t.subject)}</span>
+        <span class="row-meta">${escapeHtml(t.room||'')}</span>
+        <button class="icon-btn" onclick="removeTimetableEntry('${t.id}')" title="Remove">✕</button>
+      </div>`).join('');
+    return `<div class="day-group-label">${dayNames[day]}</div>${rows}`;
+  }).join('');
+}
+function handleTimetableImage(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  if(file.size > 3.5*1024*1024){
+    showToast('Image too large — please use one under ~3 MB');
+    event.target.value = '';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = async ()=>{
+    timetableImage = reader.result;
+    await saveData('timetableImage', timetableImage);
+    renderTimetableImage();
+    showToast('Timetable image saved');
+  };
+  reader.onerror = ()=> showToast('Could not read that image');
+  reader.readAsDataURL(file);
+}
+async function removeTimetableImage(){
+  if(!confirm('Remove the uploaded timetable image?')) return;
+  timetableImage = null;
+  await saveData('timetableImage', null);
+  renderTimetableImage();
+}
+function renderTimetableImage(){
+  const img = document.getElementById('timetable-image-preview');
+  const empty = document.getElementById('timetable-image-empty');
+  const removeBtn = document.getElementById('timetable-image-remove');
+  if(timetableImage){
+    img.src = timetableImage;
+    img.style.display = 'block';
+    empty.style.display = 'none';
+    removeBtn.style.display = 'inline-block';
+  } else {
+    img.style.display = 'none';
+    empty.style.display = 'block';
+    removeBtn.style.display = 'none';
+  }
+}
+
+/* ---------------- exams ---------------- */
+async function addExam(){
+  const name = document.getElementById('e-name').value.trim();
+  const date = document.getElementById('e-date').value;
+  if(!name){ showToast('Enter an exam name'); return; }
+  if(!date){ showToast('Pick a date'); return; }
+  exams.push({ id: uid(), name, subject: document.getElementById('e-subject').value.trim(), date });
+  await saveData('exams', exams);
+  ['e-name','e-subject','e-date'].forEach(id=> document.getElementById(id).value='');
+  renderExamList();
+  renderDashboard();
+  showToast('Exam added');
+}
+async function removeExam(id){
+  if(!confirm('Remove this exam?')) return;
+  exams = exams.filter(e=>e.id!==id);
+  await saveData('exams', exams);
+  renderExamList();
+  renderDashboard();
+}
+function daysUntil(dateStr){
+  const target = new Date(dateStr+'T00:00:00');
+  const now = new Date(); now.setHours(0,0,0,0);
+  return Math.round((target-now)/86400000);
+}
+function examCountdownLabel(d){
+  if(d < 0) return { text:'done', cls:'' };
+  if(d === 0) return { text:'today', cls:'today' };
+  if(d === 1) return { text:'1 day', cls:'soon' };
+  if(d <= 7) return { text:`${d} days`, cls:'soon' };
+  return { text:`${d} days`, cls:'' };
+}
+function renderExamList(){
+  const el = document.getElementById('exam-list');
+  document.getElementById('exam-count').textContent = exams.length ? `(${exams.length})` : '';
+  if(exams.length===0){
+    el.innerHTML = `<div class="empty">No exams added yet. Add internals, semester exams, or competitive exam dates above.</div>`;
+    return;
+  }
+  const sorted = exams.slice().sort((a,b)=> a.date.localeCompare(b.date));
+  el.innerHTML = sorted.map(e=>{
+    const d = daysUntil(e.date);
+    const label = examCountdownLabel(d);
+    return `<div class="row">
+      <span class="exam-days ${label.cls}">${label.text}</span>
+      <div style="flex:1; min-width:0;">
+        <div class="row-title">${escapeHtml(e.name)}</div>
+        ${e.subject ? `<div class="row-meta" style="margin-top:2px;">${escapeHtml(e.subject)}</div>` : ''}
+      </div>
+      <span class="row-meta">${prettyDate(e.date)}</span>
+      <button class="icon-btn" onclick="removeExam('${e.id}')" title="Remove">✕</button>
+    </div>`;
+  }).join('');
+}
+
+/* ---------------- dashboard ---------------- */
+function renderDashboard(){
+  document.getElementById('dash-greeting').textContent = profile.name ? `Welcome back, ${profile.name.split(' ')[0]}` : 'Welcome back';
+
+  // countdown circuit
+  const svg = document.getElementById('circuit-svg');
+  if(profile.start && profile.grad){
+    const start = new Date(profile.start+'T00:00:00');
+    const grad = new Date(profile.grad+'T00:00:00');
+    const now = new Date(); now.setHours(0,0,0,0);
+    const totalDays = Math.max(1, Math.round((grad-start)/86400000));
+    const elapsed = Math.min(totalDays, Math.max(0, Math.round((now-start)/86400000)));
+    const daysLeft = Math.max(0, Math.round((grad-now)/86400000));
+    const pct = Math.min(100, Math.round((elapsed/totalDays)*100));
+    document.getElementById('circuit-days').textContent = daysLeft;
+    document.getElementById('circuit-pct').textContent = `${pct}% of the runway elapsed`;
+    svg.innerHTML = buildCircuit(pct);
+  } else {
+    document.getElementById('circuit-days').textContent = '—';
+    document.getElementById('circuit-pct').textContent = 'Set your dates in Profile to activate';
+    svg.innerHTML = buildCircuit(0);
+  }
+
+  // today routine stat
+  const doneToday = currentLog && currentLog.date===todayStr() ? currentLog.completed.length : 0;
+  document.getElementById('stat-routine-today').textContent = `${doneToday}/${routines.length}`;
+
+  // open tasks
+  const open = tasks.filter(t=>t.status!=='done');
+  const overdue = tasks.filter(isOverdue);
+  document.getElementById('stat-open-tasks').textContent = open.length;
+  document.getElementById('stat-overdue-sub').textContent = `${overdue.length} overdue`;
+  document.getElementById('stat-overdue-sub').style.color = overdue.length ? 'var(--red)' : '';
+
+  // streak (computed async but keep it simple/sync-ish using cached logs isn't trivial without more reads;
+  // approximate using currentLog only is insufficient, so compute properly)
+  computeStreak();
+
+  // today at a glance
+  const glance = document.getElementById('dash-today-list');
+  if(currentLog && currentLog.date===todayStr() && routines.length>0){
+    glance.innerHTML = routines.slice(0,6).map(r=>{
+      const checked = currentLog.completed.includes(r.id);
+      return `<div class="row"><span class="checkbox ${checked?'checked':''}" style="pointer-events:none;"></span><span class="tag ${r.category}">${r.category}</span><span class="row-title ${checked?'done':''}">${escapeHtml(r.name)}</span></div>`;
+    }).join('');
+  } else if(routines.length===0){
+    glance.innerHTML = `<div class="empty">Set up your routine to see it here.</div>`;
+  } else {
+    glance.innerHTML = `<div class="empty">Navigate to today in the daily log to check things off.</div>`;
+  }
+
+  // due soon
+  const dueSoon = tasks.filter(t=>t.status!=='done' && t.deadline)
+    .sort((a,b)=>a.deadline.localeCompare(b.deadline)).slice(0,5);
+  const dueEl = document.getElementById('dash-due-soon');
+  if(dueSoon.length===0){
+    dueEl.innerHTML = `<div class="empty">No upcoming deadlines. Add tasks in the Study Planner.</div>`;
+  } else {
+    dueEl.innerHTML = dueSoon.map(t=>{
+      const overdueTag = isOverdue(t) ? `<span class="tag overdue">overdue</span>` : '';
+      return `<div class="row"><span class="pdot ${t.priority}"></span><span class="tag ${t.type}">${t.type==='college'?'college':'self-study'}</span><span class="row-title">${escapeHtml(t.title)}</span>${overdueTag}<span class="row-meta">${prettyDate(t.deadline)}</span></div>`;
+    }).join('');
+  }
+
+  // next exam stat + upcoming exams list
+  const upcomingExams = exams.slice().filter(e=> daysUntil(e.date) >= 0).sort((a,b)=>a.date.localeCompare(b.date));
+  const nextExamEl = document.getElementById('stat-next-exam');
+  const nextExamSub = document.getElementById('stat-next-exam-sub');
+  if(upcomingExams.length>0){
+    const next = upcomingExams[0];
+    const d = daysUntil(next.date);
+    nextExamEl.textContent = d===0 ? 'Today' : `${d}d`;
+    nextExamSub.textContent = next.name;
+  } else {
+    nextExamEl.textContent = '—';
+    nextExamSub.textContent = exams.length ? 'no exams upcoming' : 'no exams added yet';
+  }
+  const dashExamsEl = document.getElementById('dash-exams');
+  if(upcomingExams.length===0){
+    dashExamsEl.innerHTML = `<div class="empty">No upcoming exams. Add exam dates in the Exams tab.</div>`;
+  } else {
+    dashExamsEl.innerHTML = upcomingExams.slice(0,5).map(e=>{
+      const d = daysUntil(e.date);
+      const label = examCountdownLabel(d);
+      return `<div class="row">
+        <span class="exam-days ${label.cls}">${label.text}</span>
+        <span class="row-title">${escapeHtml(e.name)}</span>
+        ${e.subject ? `<span class="row-meta">${escapeHtml(e.subject)}</span>` : ''}
+        <span class="row-meta">${prettyDate(e.date)}</span>
+      </div>`;
+    }).join('');
+  }
+}
+
+function buildCircuit(pct){
+  const width=900, height=60, y=30, nodeCount=14;
+  const litUpTo = Math.round((pct/100)*nodeCount);
+  let s = `<line x1="10" y1="${y}" x2="${width-10}" y2="${y}" stroke="#2A3238" stroke-width="2" stroke-dasharray="6 6"/>`;
+  s += `<line x1="10" y1="${y}" x2="${10 + (width-20)*(pct/100)}" y2="${y}" stroke="#F5A623" stroke-width="2.5"/>`;
+  for(let i=0;i<nodeCount;i++){
+    const x = 10 + (width-20) * (i/(nodeCount-1));
+    const lit = i < litUpTo;
+    s += `<circle cx="${x}" cy="${y}" r="${lit?6:4.5}" fill="${lit?'#F5A623':'#171D21'}" stroke="${lit?'#F5A623':'#2A3238'}" stroke-width="1.5" ${lit?'filter="drop-shadow(0 0 4px #F5A623)"':''}/>`;
+  }
+  return s;
+}
+
+async function computeStreak(){
+  let streak = 0;
+  let d = new Date();
+  // if today has no completions yet, still allow counting backwards from yesterday
+  for(let i=0;i<90;i++){
+    const key = 'log:' + fmtDate(d);
+    const log = await loadData(key, null);
+    const hasActivity = log && (log.completed.length>0 || (log.custom||[]).some(c=>c.done) || (parseFloat(log.hours)>0));
+    if(i===0 && !hasActivity){ d.setDate(d.getDate()-1); continue; } // skip today if empty, don't break streak
+    if(hasActivity){ streak++; d.setDate(d.getDate()-1); }
+    else break;
+  }
+  document.getElementById('stat-streak').textContent = `${streak} day${streak===1?'':'s'}`;
+  document.getElementById('stat-streak-sub').textContent = streak>0 ? 'keep it going' : 'log today to start one';
+}
+
+/* ---------------- weekly report ---------------- */
+async function renderWeekly(){
+  const days = [];
+  for(let i=6;i>=0;i--){
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const key = 'log:' + fmtDate(d);
+    const log = await loadData(key, { completed:[], hours:'', custom:[] });
+    days.push({ date: fmtDate(d), log });
+  }
+
+  const totalRoutine = routines.length;
+  let completionSum = 0, hoursTotal = 0;
+  days.forEach(({log})=>{
+    if(totalRoutine>0) completionSum += (log.completed.length/totalRoutine);
+    hoursTotal += parseFloat(log.hours)||0;
+  });
+  const avgCompletion = totalRoutine>0 ? Math.round((completionSum/7)*100) : 0;
+
+  document.getElementById('w-completion').textContent = `${avgCompletion}%`;
+  document.getElementById('w-hours').textContent = hoursTotal.toFixed(1).replace(/\.0$/,'');
+
+  const weekStart = days[0].date, weekEnd = days[6].date;
+  const dueThisWeek = tasks.filter(t=> t.deadline && t.deadline>=weekStart && t.deadline<=weekEnd);
+  const doneThisWeek = dueThisWeek.filter(t=>t.status==='done');
+  document.getElementById('w-tasks').textContent = doneThisWeek.length;
+  document.getElementById('w-tasks-sub').textContent = `of ${dueThisWeek.length} due this week`;
+
+  const maxHours = Math.max(1, ...days.map(d=>parseFloat(d.log.hours)||0));
+  document.getElementById('w-chart').innerHTML = days.map(({date,log})=>{
+    const h = parseFloat(log.hours)||0;
+    const pct = Math.max(2, Math.round((h/maxHours)*100));
+    const dayLabel = new Date(date+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short'});
+    return `<div class="bar-col"><div class="bar" style="height:${pct}%"></div><div class="bar-label">${dayLabel}</div></div>`;
+  }).join('');
+
+  document.getElementById('w-breakdown').innerHTML = days.map(({date,log})=>{
+    const pct = totalRoutine>0 ? Math.round((log.completed.length/totalRoutine)*100) : 0;
+    return `<div class="row">
+      <span class="row-title">${prettyDate(date)}</span>
+      <span class="row-meta">${log.completed.length}/${totalRoutine} routine · ${(parseFloat(log.hours)||0)}h studied</span>
+      <span class="tag ${pct>=70?'fitness':pct>=40?'study':'personal'}">${pct}%</span>
+    </div>`;
+  }).join('');
+}
+
+/* ---------------- utils ---------------- */
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str==null ? '' : str;
+  return d.innerHTML;
+}
+
+init();
+</script>
+</body>
+</html>
